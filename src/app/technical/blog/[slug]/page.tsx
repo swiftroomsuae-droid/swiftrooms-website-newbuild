@@ -23,14 +23,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await getArticle(slug);
   if (!post) return { title: "Not Found" };
+  const description = post.metaDescription ?? post.excerpt;
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: post.metaTitle ? { absolute: post.metaTitle } : post.title,
+    description,
     alternates: { canonical: `${SITE_URL}/technical/blog/${post.slug}` },
     openGraph: {
       type: "article",
-      title: post.title,
-      description: post.excerpt,
+      title: post.metaTitle ?? post.title,
+      description,
       url: `${SITE_URL}/technical/blog/${post.slug}`,
       images: [
         post.image
