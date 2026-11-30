@@ -155,13 +155,21 @@ export async function getArticleSlugs(): Promise<string[]> {
   return [...new Set([...sanity, ...blogPosts.map((p) => p.slug)])];
 }
 
+// Sanity's post schema has no SEO fields, so a meta title/description set on
+// the matching data.ts post still applies when Sanity serves the post.
+function withLocalSeo(post: BlogPost): BlogPost {
+  const local = blogPosts.find((p) => p.slug === post.slug);
+  if (!local?.metaTitle && !local?.metaDescription) return post;
+  return { ...post, metaTitle: local.metaTitle, metaDescription: local.metaDescription };
+}
+
 /** Single article by slug — Sanity first, then data.ts. */
 export async function getArticle(slug: string): Promise<Article | null> {
   if (sanityConfigured()) {
     try {
       const { getPost } = await import("@/sanity/lib/posts");
       const p = (await getPost(slug)) as unknown as RawSanityPost | null;
-      if (p && p.slug) return normalize(p);
+      if (p && p.slug) return withLocalSeo(await normalize(p));
     } catch {
       // fall through to data.ts
     }
