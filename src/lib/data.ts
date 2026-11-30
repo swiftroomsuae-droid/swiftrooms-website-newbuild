@@ -1,5 +1,6 @@
 import { curtainWallInstallationDubai } from "./blog-content/curtain-wall-installation-dubai";
 import { foldingDoorsUae } from "./blog-content/folding-doors-uae-benefits-types-tips";
+import { conservatoryDubai } from "./blog-content/conservatory-dubai-natural-light";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -79,6 +80,10 @@ export type BlogPost = {
   readTime: string;
   image: string;
   imageAlt?: string;
+  // Optional SEO overrides. metaTitle is used as-is (no "| Swiftrooms"
+  // suffix added); metaDescription replaces the excerpt in meta tags.
+  metaTitle?: string;
+  metaDescription?: string;
   // When set, the cover is shown whole at this aspect ratio instead of being
   // cropped to the banner box (for designed covers with text on them).
   imageSize?: { width: number; height: number };
@@ -1922,6 +1927,28 @@ export const faqs: FAQ[] = [
 // ─── Blog Posts ─────────────────────────────────────────────────────────────
 
 export const blogPosts: BlogPost[] = [
+  {
+    slug: "conservatory-dubai-natural-light",
+    date: "November 2026",
+    category: "Buying Guide",
+    title: "Conservatory in Dubai: Bringing Natural Light and Garden Views into Your Home",
+    metaTitle: "Conservatory in Dubai: Natural Light & Garden Views | Swiftrooms",
+    metaDescription:
+      "Transform your home with a custom conservatory in Dubai. Explore energy-efficient folding doors in UAE and minimal sliding doors for seamless garden views",
+    excerpt:
+      "How to plan a conservatory in Dubai that stays comfortable year-round, covering solar-control glazing, frames, ventilation, folding and sliding doors, and what to check before installing.",
+    readTime: "6 min read",
+    image: "/images/blog/conservatory-dubai-natural-light.jpg",
+    imageAlt: "Conservatory in Dubai bringing natural light and garden views into your home - Swiftrooms",
+    imageSize: { width: 875, height: 437 },
+    body: [],
+    portableText: conservatoryDubai,
+    relatedProducts: [
+      { name: "Glass Conservatory", href: "/catalogue/garden-rooms/glass-conservatory" },
+      { name: "Aluminium Sliding Doors", href: "/catalogue/aluminium-sliding-doors" },
+      { name: "Aluminium Bi-Fold Doors", href: "/catalogue/aluminium-bi-folding-doors" },
+    ],
+  },
   {
     slug: "folding-doors-uae-benefits-types-tips",
     date: "November 2026",
