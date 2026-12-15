@@ -49,7 +49,29 @@ const FIELDS: [key: string, name: string, dataType: DataType][] = [
   ["pageSource", "Enquiry Page / Widget", "TEXT"],
   ["submittedAt", "Enquiry Submitted At", "TEXT"],
   ["summary", "Enquiry Summary", "LARGE_TEXT"],
+  // Source tracking (same structure as The Indus Club's CRM).
+  ["leadId", "Website Lead ID", "TEXT"],
+  ["sourceOfContact", "Source Of Contact", "TEXT"],
+  ["nameOfSource", "Name Of Source", "TEXT"],
+  ["campaignName", "Campaign Name", "TEXT"],
+  ["leadReceivedVia", "Lead Received Via", "TEXT"],
+  ["utm_source", "UTM Source", "TEXT"],
+  ["utm_medium", "UTM Medium", "TEXT"],
+  ["utm_campaign", "UTM Campaign", "TEXT"],
+  ["utm_term", "UTM Term", "TEXT"],
+  ["utm_content", "UTM Content", "TEXT"],
+  ["utm_id", "UTM ID", "TEXT"],
+  ["gclid", "GCLID", "TEXT"],
+  ["gbraid", "GBRAID", "TEXT"],
+  ["wbraid", "WBRAID", "TEXT"],
+  ["fbclid", "FBCLID", "TEXT"],
+  ["landing_page", "First Landing Page", "LARGE_TEXT"],
+  ["last_landing_page", "Last Landing Page", "LARGE_TEXT"],
+  ["referrer", "Referrer", "TEXT"],
+  ["first_visit_time", "First Visit Time", "TEXT"],
 ];
+
+const tagSlug = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function env() {
   return { token: process.env.GHL_PIT_TOKEN, locationId: process.env.GHL_LOCATION_ID };
@@ -150,7 +172,14 @@ export async function upsertContactWithFields(lead: CrmLead): Promise<boolean> {
         email: email || undefined,
         phone: phone || undefined,
         source: joinValue(lead.source) || "Website",
-        tags: ["website-lead", `form-${joinValue(lead.formType) || "enquiry"}`],
+        tags: [
+          "website-lead",
+          `form-${joinValue(lead.formType) || "enquiry"}`,
+          ...[lead.sourceOfContact, lead.nameOfSource]
+            .map((v) => tagSlug(joinValue(v)))
+            .filter((v) => v && !v.startsWith("referral-"))
+            .map((v) => `source-${v}`),
+        ],
         customFields,
       }),
     });

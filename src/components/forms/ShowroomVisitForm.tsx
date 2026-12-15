@@ -1,5 +1,6 @@
 "use client";
 
+import { getAttribution } from "@/lib/attribution";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -300,6 +301,7 @@ export default function ShowroomVisitForm({ onClose }: { onClose: () => void }) 
           project: data.projectDescription,
           timeline: data.timeline,
           contactMethod: data.contactMethod,
+          ...getAttribution(),
         }),
       });
       if (!res.ok) throw new Error();

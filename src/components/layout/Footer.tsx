@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSiteSettings } from "@/lib/site-settings";
 import { BRAND_NAV_LINKS } from "@/lib/brandNavLinks";
 import FooterCtaStrip from "./FooterCtaStrip";
+import WhatsAppLink from "./WhatsAppLink";
 
 // Simple-icons-style paths (viewBox 0 0 24 24), one per platform name used in
 // siteSettings.social — falls back to no icon (label-only) for an unknown platform.
@@ -99,6 +100,22 @@ export default async function Footer() {
                 {social.map((s) => {
                   const path = SOCIAL_ICON_PATHS[s.platform];
                   if (!path) return null;
+                  const waNumber = s.platform === "WhatsApp" ? s.url.match(/wa\.me\/(\d+)/)?.[1] : undefined;
+                  if (waNumber) {
+                    return (
+                      <WhatsAppLink
+                        key={s.platform}
+                        placement="footer-social"
+                        number={waNumber}
+                        aria-label={s.platform}
+                        className="w-8 h-8 flex items-center justify-center rounded-full border border-white/30 text-white/70 hover:text-white hover:border-white/60 transition-colors"
+                      >
+                        <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4" aria-hidden="true">
+                          <path d={path} />
+                        </svg>
+                      </WhatsAppLink>
+                    );
+                  }
                   return (
                     <a
                       key={s.platform}

@@ -1,5 +1,6 @@
 "use client";
 
+import { getAttribution } from "@/lib/attribution";
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -291,6 +292,7 @@ export default function FreeQuoteForm({ onClose }: { onClose: () => void }) {
           phone: data.phone,
           contactMethod: data.contactMethod,
           message: data.message,
+          ...getAttribution(),
         }),
       });
       if (!res.ok) throw new Error();
