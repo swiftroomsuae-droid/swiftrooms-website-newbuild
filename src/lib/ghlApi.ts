@@ -72,6 +72,15 @@ const FIELDS: [key: string, name: string, dataType: DataType][] = [
   ["first_visit_time", "First Visit Time", "TEXT"],
 ];
 
+// Source fields describe one lead as a set. A blank value is written too, so a
+// returning contact's newer lead never keeps an older lead's campaign or UTMs.
+const SOURCE_KEYS = new Set([
+  "leadId", "sourceOfContact", "nameOfSource", "campaignName", "leadReceivedVia",
+  "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id",
+  "gclid", "gbraid", "wbraid", "fbclid",
+  "landing_page", "last_landing_page", "referrer", "first_visit_time",
+]);
+
 const tagSlug = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function env() {
@@ -160,7 +169,9 @@ export async function upsertContactWithFields(lead: CrmLead): Promise<boolean> {
     const customFields = FIELDS.flatMap(([key, name]) => {
       const id = ids.get(normaliseName(name));
       const value = joinValue(lead[key]).trim();
-      return id && value ? [{ id, field_value: value }] : [];
+      if (!id) return [];
+      if (value || SOURCE_KEYS.has(key)) return [{ id, field_value: value }];
+      return [];
     });
 
     const res = await ghl("/contacts/upsert", {
