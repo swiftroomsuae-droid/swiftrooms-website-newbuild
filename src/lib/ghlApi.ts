@@ -30,7 +30,8 @@ const FIELDS: [key: string, name: string, dataType: DataType][] = [
   ["productsNeeded", "Products Needed", "TEXT"],
   ["area", "Area", "TEXT"],
   ["emirate", "Emirate", "TEXT"],
-  ["address", "Address", "TEXT"],
+  // GHL refuses custom fields named like standard ones ("Address", "GCLID").
+  ["address", "Site Address", "TEXT"],
   ["location", "Project Location", "TEXT"],
   ["projectStage", "Project Stage", "TEXT"],
   ["budgetScope", "Budget / Scope", "TEXT"],
@@ -61,7 +62,7 @@ const FIELDS: [key: string, name: string, dataType: DataType][] = [
   ["utm_term", "UTM Term", "TEXT"],
   ["utm_content", "UTM Content", "TEXT"],
   ["utm_id", "UTM ID", "TEXT"],
-  ["gclid", "GCLID", "TEXT"],
+  ["gclid", "Google Click ID", "TEXT"],
   ["gbraid", "GBRAID", "TEXT"],
   ["wbraid", "WBRAID", "TEXT"],
   ["fbclid", "FBCLID", "TEXT"],
