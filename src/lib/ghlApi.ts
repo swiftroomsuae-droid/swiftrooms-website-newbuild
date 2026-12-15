@@ -173,20 +173,27 @@ export async function upsertContactWithFields(lead: CrmLead): Promise<boolean> {
         email: email || undefined,
         phone: phone || undefined,
         source: joinValue(lead.source) || "Website",
-        tags: [
-          "website-lead",
-          `form-${joinValue(lead.formType) || "enquiry"}`,
-          ...[lead.sourceOfContact, lead.nameOfSource]
-            .map((v) => tagSlug(joinValue(v)))
-            .filter((v) => v && !v.startsWith("referral-"))
-            .map((v) => `source-${v}`),
-        ],
+        // No `tags` here: upsert REPLACES the contact's tags (wiping ones the
+        // team or a workflow added earlier). They are added below instead.
         customFields,
       }),
     });
     if (!res.ok) {
       console.error("[CRM API] upsert rejected", res.status, await res.text().catch(() => ""));
       return false;
+    }
+    const contactId = ((await res.json().catch(() => ({}))) as { contact?: { id?: string } }).contact?.id;
+    if (contactId) {
+      const tags = [
+        "website-lead",
+        `form-${joinValue(lead.formType) || "enquiry"}`,
+        ...[lead.sourceOfContact, lead.nameOfSource]
+          .map((v) => tagSlug(joinValue(v)))
+          .filter((v) => v && !v.startsWith("referral-"))
+          .map((v) => `source-${v}`),
+      ];
+      const tagRes = await ghl(`/contacts/${contactId}/tags`, { method: "POST", body: JSON.stringify({ tags }) });
+      if (!tagRes.ok) console.error("[CRM API] tags rejected", tagRes.status, await tagRes.text().catch(() => ""));
     }
     return true;
   } catch (err) {
