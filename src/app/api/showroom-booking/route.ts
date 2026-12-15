@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { buildLead, joinValue, sendToCrm } from "@/lib/crm";
+import { buildLead, joinValue, sendToCrm, sourceLine } from "@/lib/crm";
 
 const WA_PHONE = "971505269149";
 
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     });
 
     const [, crmOk] = await Promise.all([
-      notifyWhatsApp(lines.filter(Boolean).join("\n")).catch(() => {}),
+      notifyWhatsApp([...lines, sourceLine(lead)].filter(Boolean).join("\n")).catch(() => {}),
       sendToCrm(lead),
     ]);
 

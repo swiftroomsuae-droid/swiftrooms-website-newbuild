@@ -1,5 +1,6 @@
 "use client";
 
+import { getAttribution } from "@/lib/attribution";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
@@ -67,6 +68,7 @@ export default function ResourceRequestForm({
           email: email.trim(),
           phone: phone.trim(),
           marketingConsent,
+          ...getAttribution(),
         }),
       });
       if (!res.ok) throw new Error();

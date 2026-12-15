@@ -8,6 +8,7 @@ import Footer from "@/components/layout/Footer";
 import LenisProvider from "@/components/layout/LenisProvider";
 import StickyMobileCTA from "@/components/layout/StickyMobileCTA";
 import WhatsAppFloat from "@/components/layout/WhatsAppFloat";
+import AttributionCapture from "@/components/layout/AttributionCapture";
 import { CTAFormProvider } from "@/components/forms/CTAFormProvider";
 import { SanityLive } from "@/sanity/lib/live";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -123,6 +124,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <Footer />
             <StickyMobileCTA />
             <WhatsAppFloat />
+            <AttributionCapture />
           </LenisProvider>
         </CTAFormProvider>
         {/* Visual Editing overlays + live preview — only mounted in Draft Mode

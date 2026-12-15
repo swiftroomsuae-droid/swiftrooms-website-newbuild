@@ -3,6 +3,7 @@
 // Multi-step "typeform" lead form — one question per screen — mirroring the
 // Swiftrooms landing-page LeadForm. Reused on /enquire, /contact and /showroom.
 // Posts to the existing /api/enquire endpoint (WhatsApp/CallMeBot notify + log).
+import { getAttribution } from "@/lib/attribution";
 import { useState, useRef, useMemo, KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -220,6 +221,7 @@ export default function LeadTypeform({
       productsNeeded: productLabels,
       privacyConsent: data.privacyConsent,
       marketingConsent: data.marketingConsent,
+      ...getAttribution(),
     };
     try {
       const res = await fetch("/api/enquire", {

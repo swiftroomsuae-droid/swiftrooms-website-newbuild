@@ -17,6 +17,7 @@
 //     WhatsApp alert and the server log remain the backstop.
 
 import { upsertContactWithFields } from "./ghlApi";
+import { ATTRIBUTION_KEYS, classifyLeadSource, makeLeadId } from "./leadSource";
 
 const TIMEOUT_MS = 8_000;
 
@@ -104,6 +105,11 @@ async function sendToWebhook(lead: CrmLead): Promise<boolean> {
 // Human labels for the summary, in display order. Keys not listed here (and
 // empty values) are left out of the summary.
 const SUMMARY_LABELS: [string, string][] = [
+  ["leadId", "Lead ID"],
+  ["sourceOfContact", "Source of contact"],
+  ["nameOfSource", "Name of source"],
+  ["campaignName", "Campaign"],
+  ["leadReceivedVia", "Received via"],
   ["source", "Form"],
   ["pageSource", "Page / widget"],
   ["submittedAt", "Submitted"],
@@ -133,7 +139,46 @@ const SUMMARY_LABELS: [string, string][] = [
   ["message", "Message"],
   ["marketingConsent", "Marketing consent"],
   ["privacyConsent", "Privacy consent"],
+  ["utm_source", "UTM source"],
+  ["utm_medium", "UTM medium"],
+  ["utm_campaign", "UTM campaign"],
+  ["utm_term", "UTM term / keyword"],
+  ["utm_content", "UTM content"],
+  ["utm_id", "UTM ID"],
+  ["gclid", "Google click ID"],
+  ["gbraid", "GBRAID"],
+  ["wbraid", "WBRAID"],
+  ["fbclid", "Facebook click ID"],
+  ["landing_page", "First landing page"],
+  ["last_landing_page", "Last page before enquiry"],
+  ["referrer", "Referrer"],
+  ["first_visit_time", "First visit"],
 ];
+
+const cleanAttr = (v: unknown) => joinValue(v).replace(/[\r\n]+/g, " ").trim().slice(0, 500);
+
+/**
+ * Source fields for a lead, from the click IDs / UTM tags / referrer the
+ * browser captured (src/lib/attribution.ts). Same two-level structure as
+ * The Indus Club's CRM: Source Of Contact → Name Of Source → Campaign.
+ */
+export function attributionFor(body: Record<string, unknown>): CrmLead {
+  const raw: Record<string, string> = {};
+  for (const k of ATTRIBUTION_KEYS) raw[k] = cleanAttr(body[k]);
+  const source = classifyLeadSource(raw);
+  return {
+    ...raw,
+    sourceOfContact: source.sourceOfContact,
+    nameOfSource: source.nameOfSource,
+    campaignName: source.campaign,
+  };
+}
+
+/** One line for the WhatsApp alert, e.g. "Source: Paid Ads › Google Ads (summer-villas)". */
+export function sourceLine(lead: CrmLead): string {
+  const campaign = joinValue(lead.campaignName);
+  return `Source: ${joinValue(lead.sourceOfContact)} › ${joinValue(lead.nameOfSource)}${campaign ? ` (${campaign})` : ""}\nLead ID: ${joinValue(lead.leadId)}`;
+}
 
 /**
  * Every answer as one readable block, so a single "Add Note" action in the GHL
@@ -207,6 +252,11 @@ export function buildLead(
     message: "",
     marketingConsent: "",
     privacyConsent: "",
+
+    // Source tracking — every key always present (see constraint 1).
+    leadId: makeLeadId(),
+    leadReceivedVia: "Website Form",
+    ...attributionFor(body),
 
     ...extra,
   };
