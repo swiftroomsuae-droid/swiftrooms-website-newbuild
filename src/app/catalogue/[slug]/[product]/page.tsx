@@ -60,6 +60,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+// Pages that must not output Product schema (SEO request).
+const NO_PRODUCT_SCHEMA = new Set(["aluminium-windows/aluminium-sliding-windows"]);
+
 export default async function ProductDetailPage({ params }: Props) {
   const { slug, product: productSlug } = await params;
   const found = await getProduct(slug, productSlug);
@@ -122,7 +125,9 @@ export default async function ProductDetailPage({ params }: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }} />
+      {!NO_PRODUCT_SCHEMA.has(`${slug}/${productSlug}`) && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }} />
+      )}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       {faqSchema && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
