@@ -5,7 +5,7 @@ import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { uploadEnquiryFiles, MAX_UPLOAD_BYTES } from "@/lib/uploadEnquiryFiles";
-import Turnstile, { TURNSTILE_SITE_KEY, type TurnstileHandle } from "@/components/forms/Turnstile";
+import { getRecaptchaToken, usePreloadRecaptcha, RecaptchaNotice } from "@/components/forms/Recaptcha";
 
 const TOTAL_STEPS = 8;
 const MAX_FILES = 5;
@@ -222,9 +222,7 @@ export default function FreeQuoteForm({ onClose }: { onClose: () => void }) {
   const [validationError, setValidationError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState("");
-  const captchaRef = useRef<TurnstileHandle>(null);
-  const captchaPending = Boolean(TURNSTILE_SITE_KEY) && !captchaToken;
+  usePreloadRecaptcha();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [fileNote, setFileNote] = useState("");
@@ -275,6 +273,7 @@ export default function FreeQuoteForm({ onClose }: { onClose: () => void }) {
       const locationParts = [data.area, data.emirate, data.address].filter(Boolean);
       // Upload attachments first so the CRM gets links, not just file names.
       const attachments = await uploadEnquiryFiles(files);
+      const recaptchaToken = await getRecaptchaToken();
       const res = await fetch("/api/enquire", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -297,7 +296,7 @@ export default function FreeQuoteForm({ onClose }: { onClose: () => void }) {
           contactMethod: data.contactMethod,
           message: data.message,
           ...getAttribution(),
-          turnstileToken: captchaToken,
+          recaptchaToken,
         }),
       });
       if (!res.ok) throw new Error();
@@ -305,7 +304,6 @@ export default function FreeQuoteForm({ onClose }: { onClose: () => void }) {
       router.push("/thank-you");
     } catch {
       setError(true);
-      captchaRef.current?.reset();
     } finally {
       setSubmitting(false);
     }
@@ -566,7 +564,7 @@ export default function FreeQuoteForm({ onClose }: { onClose: () => void }) {
                   <SummaryRow label="Phone" value={data.phone} />
                   <SummaryRow label="Contact via" value={data.contactMethod} />
                 </div>
-                <Turnstile ref={captchaRef} onToken={setCaptchaToken} className="mt-4" />
+                <RecaptchaNotice className="mt-4" />
                 {error && (
                   <p className="text-red-600 text-sm mt-4">
                     Something went wrong — please try again or call us on +971 505 269 149.
@@ -613,10 +611,10 @@ export default function FreeQuoteForm({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={submit}
-            disabled={submitting || captchaPending}
+            disabled={submitting}
             className="btn-brand py-3 px-6 text-xs disabled:opacity-60"
           >
-            {submitting ? (files.length ? "Uploading files…" : "Submitting…") : captchaPending ? "Checking you're human…" : "Submit Quote Request"}
+            {submitting ? (files.length ? "Uploading files…" : "Submitting…") : "Submit Quote Request"}
           </button>
         )}
       </div>

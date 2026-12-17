@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { buildLead, joinValue, sendToCrm, sourceLine } from "@/lib/crm";
 import { formatAttachments } from "@/lib/enquiryAttachments";
-import { verifyTurnstile } from "@/lib/turnstile";
+import { verifyRecaptcha } from "@/lib/recaptcha";
 
 const WA_PHONE = "971505269149";
 
@@ -41,8 +41,8 @@ export async function POST(req: NextRequest) {
     // Captcha: reject before notifying anyone. The token is single-use and
     // must not reach the CRM or the log.
     const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-    const captchaOk = await verifyTurnstile(body.turnstileToken, ip);
-    delete body.turnstileToken;
+    const captchaOk = await verifyRecaptcha(body.recaptchaToken, ip);
+    delete body.recaptchaToken;
     if (!captchaOk) {
       return NextResponse.json({ ok: false, error: "captcha" }, { status: 403 });
     }

@@ -361,3 +361,9 @@
     font-size: clamp(3.5rem, min(9vw, 9svh), 6.5rem);
   }
 }
+
+/* reCAPTCHA v3 badge: hidden because each enquiry form shows the required
+   "protected by reCAPTCHA" notice instead (RecaptchaNotice). */
+.grecaptcha-badge {
+  visibility: hidden;
+}
