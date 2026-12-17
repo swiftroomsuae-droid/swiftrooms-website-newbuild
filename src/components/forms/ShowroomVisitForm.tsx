@@ -4,6 +4,7 @@ import { getAttribution } from "@/lib/attribution";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { getRecaptchaToken, usePreloadRecaptcha, RecaptchaNotice } from "@/components/forms/Recaptcha";
 
 const TOTAL_STEPS = 7;
 
@@ -210,6 +211,7 @@ export default function ShowroomVisitForm({ onClose }: { onClose: () => void }) 
   const [validationError, setValidationError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(false);
+  usePreloadRecaptcha();
   const [showIntro, setShowIntro] = useState(true);
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -284,6 +286,7 @@ export default function ShowroomVisitForm({ onClose }: { onClose: () => void }) 
     setSubmitting(true);
     setError(false);
     try {
+      const recaptchaToken = await getRecaptchaToken("showroom");
       const res = await fetch("/api/showroom-booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -302,6 +305,7 @@ export default function ShowroomVisitForm({ onClose }: { onClose: () => void }) 
           timeline: data.timeline,
           contactMethod: data.contactMethod,
           ...getAttribution(),
+          recaptchaToken,
         }),
       });
       if (!res.ok) throw new Error();
@@ -565,6 +569,7 @@ export default function ShowroomVisitForm({ onClose }: { onClose: () => void }) 
                   <span className="font-semibold text-[#3a3a3c]">4900 Showroom</span> · Jebel Ali Industrial Area 1, Dubai<br />
                   Sun–Thu 8:30–17:30 · Sat 10:00–14:00
                 </div>
+                <RecaptchaNotice className="mt-4" />
                 {error && (
                   <p className="text-red-600 text-sm mt-4">
                     Something went wrong — please try again or call us on +971 505 269 149.

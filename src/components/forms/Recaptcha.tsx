@@ -7,7 +7,9 @@
 import { useEffect } from "react";
 
 export const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
-export const RECAPTCHA_ACTION = "enquire";
+// One action per form, so scores can be told apart in logs and in the
+// reCAPTCHA admin. The server checks the action it expects.
+export type RecaptchaAction = "enquire" | "showroom" | "resource";
 
 type Grecaptcha = {
   ready: (cb: () => void) => void;
@@ -48,14 +50,14 @@ export function usePreloadRecaptcha() {
 }
 
 /** A fresh token, or "" when reCAPTCHA is off or Google can't be reached. */
-export async function getRecaptchaToken(): Promise<string> {
+export async function getRecaptchaToken(action: RecaptchaAction = "enquire"): Promise<string> {
   if (!RECAPTCHA_SITE_KEY) return "";
   try {
     await loadScript();
     const g = window.grecaptcha;
     if (!g) return "";
     await new Promise<void>((resolve) => g.ready(resolve));
-    return await g.execute(RECAPTCHA_SITE_KEY, { action: RECAPTCHA_ACTION });
+    return await g.execute(RECAPTCHA_SITE_KEY, { action });
   } catch {
     return "";
   }

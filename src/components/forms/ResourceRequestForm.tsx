@@ -4,6 +4,7 @@ import { getAttribution } from "@/lib/attribution";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
+import { getRecaptchaToken, usePreloadRecaptcha, RecaptchaNotice } from "@/components/forms/Recaptcha";
 
 export type PendingResource = { id: string; title: string };
 
@@ -27,6 +28,7 @@ export default function ResourceRequestForm({
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  usePreloadRecaptcha();
 
   useEffect(() => {
     if (!resource) return;
@@ -58,6 +60,7 @@ export default function ResourceRequestForm({
     setSubmitting(true);
     setError("");
     try {
+      const recaptchaToken = await getRecaptchaToken("resource");
       const res = await fetch("/api/resource-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -69,6 +72,7 @@ export default function ResourceRequestForm({
           phone: phone.trim(),
           marketingConsent,
           ...getAttribution(),
+          recaptchaToken,
         }),
       });
       if (!res.ok) throw new Error();
@@ -185,6 +189,7 @@ export default function ResourceRequestForm({
               >
                 {submitting ? "Sending…" : "Send me this resource"}
               </button>
+              <RecaptchaNotice className="text-center" />
             </form>
           </motion.div>
         </div>

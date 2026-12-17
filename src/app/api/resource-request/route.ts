@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { buildLead, joinValue, sendToCrm, sourceLine } from "@/lib/crm";
+import { verifyRecaptcha } from "@/lib/recaptcha";
 
 const WA_PHONE = "971505269149";
 
@@ -13,6 +14,15 @@ async function notifyWhatsApp(text: string) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+
+    // Captcha: reject before notifying anyone. The token is single-use and
+    // must not reach the CRM or the log.
+    const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+    const captchaOk = await verifyRecaptcha(body.recaptchaToken, ip, "resource");
+    delete body.recaptchaToken;
+    if (!captchaOk) {
+      return NextResponse.json({ ok: false, error: "captcha" }, { status: 403 });
+    }
 
     const { resourceId, resourceTitle, name, email, phone } = body;
 
