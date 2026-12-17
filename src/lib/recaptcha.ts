@@ -3,18 +3,22 @@
 // working until real keys are added.
 
 const VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify";
-const EXPECTED_ACTION = "enquire"; // matches RECAPTCHA_ACTION in the forms
 
 function minScore(): number {
   const n = Number(process.env.RECAPTCHA_MIN_SCORE);
   return Number.isFinite(n) && n > 0 ? n : 0.5;
 }
 
-export async function verifyRecaptcha(token: unknown, ip?: string | null): Promise<boolean> {
+/** `action` must match what the form passed to getRecaptchaToken(). */
+export async function verifyRecaptcha(
+  token: unknown,
+  ip?: string | null,
+  action: string = "enquire",
+): Promise<boolean> {
   const secret = process.env.RECAPTCHA_SECRET_KEY;
   if (!secret) return true;
   if (typeof token !== "string" || !token) {
-    console.warn("[SWIFTROOMS RECAPTCHA] rejected: no token");
+    console.warn("[SWIFTROOMS RECAPTCHA] rejected: no token", { action });
     return false;
   }
 
@@ -33,7 +37,7 @@ export async function verifyRecaptcha(token: unknown, ip?: string | null): Promi
 
   const ok =
     data.success === true &&
-    data.action === EXPECTED_ACTION &&
+    data.action === action &&
     typeof data.score === "number" &&
     data.score >= minScore();
 
@@ -42,6 +46,7 @@ export async function verifyRecaptcha(token: unknown, ip?: string | null): Promi
     ok,
     score: data.score,
     action: data.action,
+    expected: action,
     hostname: data.hostname,
     errors: data["error-codes"],
   }));
