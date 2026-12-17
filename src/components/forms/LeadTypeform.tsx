@@ -8,6 +8,7 @@ import { useState, useRef, useMemo, KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { uploadEnquiryFiles, MAX_UPLOAD_BYTES } from "@/lib/uploadEnquiryFiles";
+import { getRecaptchaToken, usePreloadRecaptcha, RecaptchaNotice } from "@/components/forms/Recaptcha";
 
 type Country = { code: string; country: string; flag: string; minLength: number; maxLength: number };
 
@@ -139,6 +140,7 @@ export default function LeadTypeform({
   const [emailError, setEmailError] = useState("");
   const [phoneError, setPhoneError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  usePreloadRecaptcha();
   const [error, setError] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -206,6 +208,7 @@ export default function LeadTypeform({
     const productLabels = data.productsNeeded.map((v) => label(PRODUCTS, v));
     // Upload attachments first so the CRM gets links, not just file names.
     const attachments = await uploadEnquiryFiles(files);
+    const recaptchaToken = await getRecaptchaToken();
     const payload = {
       source,
       name: data.name,
@@ -222,6 +225,7 @@ export default function LeadTypeform({
       privacyConsent: data.privacyConsent,
       marketingConsent: data.marketingConsent,
       ...getAttribution(),
+      recaptchaToken,
     };
     try {
       const res = await fetch("/api/enquire", {
@@ -433,6 +437,7 @@ export default function LeadTypeform({
                 className="btn-brand w-full justify-center disabled:opacity-50">
                 {submitting ? "Sending…" : "Submit Enquiry"}
               </button>
+              <RecaptchaNotice className="mt-3 text-center" />
             </div>
           )}
         </motion.div>
