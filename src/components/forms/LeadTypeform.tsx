@@ -8,6 +8,7 @@ import { useState, useRef, useMemo, KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { uploadEnquiryFiles, MAX_UPLOAD_BYTES } from "@/lib/uploadEnquiryFiles";
+import Turnstile, { TURNSTILE_SITE_KEY, type TurnstileHandle } from "@/components/forms/Turnstile";
 
 type Country = { code: string; country: string; flag: string; minLength: number; maxLength: number };
 
@@ -139,6 +140,9 @@ export default function LeadTypeform({
   const [emailError, setEmailError] = useState("");
   const [phoneError, setPhoneError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const captchaRef = useRef<TurnstileHandle>(null);
+  const captchaPending = Boolean(TURNSTILE_SITE_KEY) && !captchaToken;
   const [error, setError] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -222,6 +226,7 @@ export default function LeadTypeform({
       privacyConsent: data.privacyConsent,
       marketingConsent: data.marketingConsent,
       ...getAttribution(),
+      turnstileToken: captchaToken,
     };
     try {
       const res = await fetch("/api/enquire", {
@@ -233,6 +238,7 @@ export default function LeadTypeform({
       router.push(thankYouPath);
     } catch {
       setError(true);
+      captchaRef.current?.reset();
     } finally {
       setSubmitting(false);
     }
@@ -426,12 +432,13 @@ export default function LeadTypeform({
                   className="mt-1 accent-[#007969]" />
                 <span>Send Swiftrooms details &amp; location to my phone.</span>
               </label>
+              <Turnstile ref={captchaRef} onToken={setCaptchaToken} className="mb-4" />
               {error && (
                 <p className="text-red-500 text-sm mb-4">Something went wrong sending your request. Please try again, or reach us on WhatsApp.</p>
               )}
-              <button onClick={submit} disabled={submitting || !data.privacyConsent}
+              <button onClick={submit} disabled={submitting || !data.privacyConsent || captchaPending}
                 className="btn-brand w-full justify-center disabled:opacity-50">
-                {submitting ? "Sending…" : "Submit Enquiry"}
+                {submitting ? "Sending…" : captchaPending ? "Checking you're human…" : "Submit Enquiry"}
               </button>
             </div>
           )}

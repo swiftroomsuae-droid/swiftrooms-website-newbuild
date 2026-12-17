@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { buildLead, joinValue, sendToCrm, sourceLine } from "@/lib/crm";
 import { formatAttachments } from "@/lib/enquiryAttachments";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 const WA_PHONE = "971505269149";
 
@@ -36,6 +37,15 @@ function normaliseEnquiry(body: Record<string, unknown>) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+
+    // Captcha: reject before notifying anyone. The token is single-use and
+    // must not reach the CRM or the log.
+    const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+    const captchaOk = await verifyTurnstile(body.turnstileToken, ip);
+    delete body.turnstileToken;
+    if (!captchaOk) {
+      return NextResponse.json({ ok: false, error: "captcha" }, { status: 403 });
+    }
 
     // Attachments are already in LeadOptimizer Media Storage (/api/upload);
     // their CRM links replace the plain file names in every downstream field.
